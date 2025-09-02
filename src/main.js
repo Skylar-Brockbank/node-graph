@@ -35,26 +35,7 @@ const data=JSON.stringify({
     ["F","G"]
   ]
 })
-// const data=JSON.stringify({
-//   nodes:[
-//     {name:"A"},
-//     {name:"B"},
-//     {name:"C"},
-//     {name:"D"},
-//     {name:"E"},
-//     {name:"F"},
-//     {name:"G"},
-//     {name:"H"},
-//   ],
-//   edges:[
-//     "1,0,1,0,0,0,1",
-//       "1,1,1,0,1,0",
-//         "1,0,0,0,0",
-//           "1,1,0,0",
-//               "0,0",
-//                 "0"
-//   ].join("+")
-// })
+
 
 graphController.setGraph(data);
 
@@ -71,29 +52,17 @@ let center={x:250,y:250}
 screen.setDimensions(500,500)
 
 
-
-const randomColor=()=>{
-  let vs=[]
-  for(let i=0;i<3;i++){
-    vs.push(Math.floor(Math.random()*155)+100)
-  }
-  return `rgb(${vs[0]}, ${vs[1]}, ${vs[2]})`
-}
-//replaced with connector to graph utility object
-let pointList=[
-  // {x:10,y:10},
-  // {x:490,y:490}
-]
-
-
 let mousePosition={x:null,y:null}
 let centerForce=0.01
-let repelForce=500
-let linkForce = 0.3
+let repelForce=100
+let linkForce = 0.005
 let labelOffset=10
 let toolTipColor="white"
 let toolTipStroke="rgb(42, 52, 73)"
 let toolTip={pos:null,content:null}
+
+
+let dragTarget=null
 
 const centerInput = document.getElementById("center");
 const repelInput = document.getElementById("repel")
@@ -105,20 +74,20 @@ linkInput.value=linkForce;
 
 
 
-
-screen.canvas.addEventListener("click",(e)=>{
+screen.canvas.addEventListener("contextmenu",e=>{
   e.preventDefault()
-  // pointList.push({x:e.offsetX,y:e.offsetY})
+  console.log("right clicked!")
+})
+screen.canvas.addEventListener("mousedown",e=>{
+  const temp = graphController.getMouseOver(mousePosition)
+  if(temp){
+    dragTarget=temp
+  }
+})
+screen.canvas.addEventListener("mouseup",e=>{
+  dragTarget=null
 })
 screen.canvas.addEventListener("mousemove",e=>{
-  // const target = graphController.getMouseOver({x:e.offsetX,y:e.offsetY})
-  // if(target){
-  //   toolTip.pos={x:e.offsetX+labelOffset,y:e.offsetY+labelOffset}
-  //   toolTip.content=target
-  // }else{
-  //   toolTip.pos=null
-  //   toolTip.content=null
-  // }
   mousePosition.x=e.offsetX
   mousePosition.y=e.offsetY
 })
@@ -134,9 +103,12 @@ linkInput.addEventListener("change",e=>{
 
 function updateMouse(){
   const target = graphController.getMouseOver(mousePosition)
+  if(dragTarget){
+    graphController.nodes[dragTarget.index].pos=mousePosition
+  }
   if(target){
     toolTip.pos={x:mousePosition.x+labelOffset,y:mousePosition.y+labelOffset}
-    toolTip.content=target
+    toolTip.content=target.name
   }else{
     toolTip.pos=null
     toolTip.content=null

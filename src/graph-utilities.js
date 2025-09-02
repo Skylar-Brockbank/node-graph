@@ -149,7 +149,7 @@ export default class GraphUtils{
     for(let i in this.nodes){
       const dist = this.getDistance(mPos,this.nodes[i].pos)
       if(dist<=5){
-        output = this.nodes[i].name
+        output = {name:this.nodes[i].name,index:i}
       }
     }
     return output
