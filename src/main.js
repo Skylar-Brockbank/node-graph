@@ -64,16 +64,28 @@ let toolTip={pos:null,content:null}
 
 let dragTarget=null
 
-const centerInput = document.getElementById("center");
-const repelInput = document.getElementById("repel")
-const linkInput = document.getElementById("link")
+let infoTarget=false
+
+let centerInput = document.getElementById("center");
+let repelInput = document.getElementById("repel")
+let linkInput = document.getElementById("link")
+let nodeData = document.getElementById("node-data")
+let nodeName = document.getElementById("node-name")
+let nodeDescription = document.getElementById("node-description")
+let nodeForm=document.getElementById("node-form");
 
 centerInput.value=centerForce;
 repelInput.value=repelForce;
 linkInput.value=linkForce;
 
 
-
+nodeForm.addEventListener("submit",e=>{
+  e.preventDefault()
+  console.log("submitted",e)
+  graphController.nodes[infoTarget.index].name=nodeName.value;
+  graphController.nodes[infoTarget.index].description=nodeDescription.value;
+  console.log(graphController.nodes)
+})
 screen.canvas.addEventListener("contextmenu",e=>{
   e.preventDefault()
   console.log("right clicked!")
@@ -83,6 +95,8 @@ screen.canvas.addEventListener("mousedown",e=>{
   if(temp){
     dragTarget=temp
   }
+  infoTarget=temp
+  drawInfoTarget()
 })
 screen.canvas.addEventListener("mouseup",e=>{
   dragTarget=null
@@ -188,6 +202,15 @@ function drawToolTip(){
     screen.drawLabel(toolTip.pos,toolTip.content,toolTipColor,toolTipStroke)
   }
 }
+function drawInfoTarget(){
+  if(infoTarget==false){
+    nodeData.style.display="none"
+  }else{
+    nodeData.style.display="block"
+    nodeName.value=infoTarget.name
+    nodeDescription.value=infoTarget.description;
+  }
+}
 function drawElements(){
   //draws Edges
   for(let j in gdata.edges){
@@ -210,6 +233,7 @@ function animate(){
   updateElements()
   updateMouse()
   drawElements()
+  // drawInfoTarget()
   drawToolTip()
   requestAnimationFrame(animate)
 }

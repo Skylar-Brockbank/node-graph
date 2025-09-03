@@ -14,6 +14,9 @@ export default class GraphUtils{
       if(this.nodes[x].connections==undefined){
         this.nodes[x].connections=[]
       }
+      if(this.nodes[x].description==undefined){
+        this.nodes[x].description=""
+      }
       if(this.nodes[x].pos==undefined){
         this.nodes[x].pos={x:x,y:1}
       }
@@ -149,7 +152,7 @@ export default class GraphUtils{
     for(let i in this.nodes){
       const dist = this.getDistance(mPos,this.nodes[i].pos)
       if(dist<=5){
-        output = {name:this.nodes[i].name,index:i}
+        output = {name:this.nodes[i].name,index:i,description:this.nodes[i].description}
       }
     }
     return output
